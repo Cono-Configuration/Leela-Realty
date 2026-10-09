@@ -13,7 +13,7 @@ html {
 body {
     background: var(--black);
     color: var(--white);
-    font-family: "DM Sans", sans-serif;
+    font-family: "Inter", sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -21,8 +21,8 @@ body {
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
-    font-family: "Playfair Display", serif;
-    font-weight: 400;
+    font-family: "Outfit", sans-serif;
+    font-weight: 500;
 }
 
 img {

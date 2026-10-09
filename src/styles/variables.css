@@ -1,15 +1,15 @@
 :root {
-    --black: #080808;
-    --dark: #0e0e0c;
-    --dark2: #151513;
-    --cream: #f1ede4;
-    --gold: #b99559;
-    --gold-light: #d4ba84;
-    --white: #f7f5ef;
-    --grey: #99958c;
-    --grey-dark: #67635b;
+    --black: #09090b; /* zinc-950 */
+    --dark: #18181b; /* zinc-900 */
+    --dark2: #27272a; /* zinc-800 */
+    --cream: #fafafa; /* zinc-50 */
+    --gold: #10b981; /* emerald-500 */
+    --gold-light: #34d399; /* emerald-400 */
+    --white: #ffffff;
+    --grey: #a1a1aa; /* zinc-400 */
+    --grey-dark: #52525b; /* zinc-600 */
     
-    --line: rgba(255,255,255,.11);
+    --line: rgba(255, 255, 255, 0.08);
     
     --ease: cubic-bezier(.2,.8,.2,1);
     

@@ -16,11 +16,10 @@ export function Hero() {
           <span className="eyebrow">Welcome to Leela Realty</span>
           <h1 className="hero-title">Spaces That Build<br/>Your Future</h1>
           <p className="hero-desc">
-            Discover premium residential and commercial real estate opportunities designed for modern living and thriving businesses.
+            Premium residential and commercial real estate designed for modern living.
           </p>
           <div className="hero-actions">
             <Button as="a" href="#projects">View Portfolio</Button>
-            <Button as="a" href="#contact" variant="outline">Enquire Now</Button>
           </div>
         </div>
       </div>

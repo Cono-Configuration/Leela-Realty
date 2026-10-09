@@ -5,7 +5,6 @@ export function About() {
     <section className="section about" id="about">
       <div className="container about-grid">
         <div className="about-text">
-          <span className="eyebrow text-gold">Our Story</span>
           <h2>Building Trust Through Excellence</h2>
           <p>
             At Leela Realty, we believe that a property is more than just a physical space—it's a foundation for dreams, businesses, and futures.

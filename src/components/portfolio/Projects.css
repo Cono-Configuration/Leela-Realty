@@ -1,0 +1,55 @@
+.portfolio {
+    background: var(--black);
+}
+
+.portfolio-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.portfolio-header h2 {
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    color: var(--cream);
+}
+
+.filters {
+    display: flex;
+    gap: 1rem;
+    background: var(--dark);
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+}
+
+.filter-btn {
+    padding: 0.5rem 1.5rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grey);
+    transition: all 0.3s var(--ease);
+}
+
+.filter-btn:hover {
+    color: var(--white);
+}
+
+.filter-btn.active {
+    background: var(--gold);
+    color: var(--dark);
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+@media (max-width: 768px) {
+    .project-grid {
+        grid-template-columns: 1fr;
+    }
+}

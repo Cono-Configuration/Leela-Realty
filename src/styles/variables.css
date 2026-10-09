@@ -1,0 +1,19 @@
+:root {
+    --black: #080808;
+    --dark: #0e0e0c;
+    --dark2: #151513;
+    --cream: #f1ede4;
+    --gold: #b99559;
+    --gold-light: #d4ba84;
+    --white: #f7f5ef;
+    --grey: #99958c;
+    --grey-dark: #67635b;
+    
+    --line: rgba(255,255,255,.11);
+    
+    --ease: cubic-bezier(.2,.8,.2,1);
+    
+    --nav-height: 80px;
+    --section-pad: clamp(4rem, 8vw, 8rem);
+    --container-w: 1400px;
+}

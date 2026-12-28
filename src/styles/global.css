@@ -11,8 +11,8 @@ html {
 }
 
 body {
-    background: var(--black);
-    color: var(--white);
+    background: var(--ivory);
+    color: var(--text-dark);
     font-family: "Inter", sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -21,8 +21,8 @@ body {
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
-    font-family: "Outfit", sans-serif;
-    font-weight: 500;
+    font-family: "Libre Caslon Display", Georgia, serif;
+    font-weight: 400;
 }
 
 img {
@@ -43,6 +43,16 @@ button {
     cursor: pointer;
 }
 
+:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--gold);
+    color: var(--navy-main);
+}
+
 /* Layout Utilities */
 .container {
     width: 100%;
@@ -53,6 +63,21 @@ button {
 
 .section {
     padding: var(--section-pad) 0;
+}
+
+section[id],
+footer[id] {
+    scroll-margin-top: 96px;
+}
+
+.main-with-nav-offset {
+    padding-top: 84px;
+}
+
+@media (max-width: 480px) {
+    .main-with-nav-offset {
+        padding-top: 76px;
+    }
 }
 
 .text-gold {
@@ -67,19 +92,48 @@ button {
     color: var(--grey);
 }
 
+/* Subtle Scroll Reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: var(--black);
+    background: var(--ivory);
 }
 ::-webkit-scrollbar-thumb {
-    background: var(--dark2);
+    background: var(--gold-dark);
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--grey-dark);
+    background: var(--gold);
 }
 
 /* Utility to prevent scroll when menu/modals are open */

@@ -1,29 +1,33 @@
+import Link from 'next/link';
 import './Footer.css';
 import { siteConfig } from '../../data/siteConfig';
 
 export function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" id="contact">
+      <div className="footer-top-divider" aria-hidden="true"></div>
       <div className="container footer-grid">
         <div className="footer-col">
-          <div className="logo">
-            <div className="logo-mark">L</div>
-            <span>Leela Realty</span>
-          </div>
+          <img
+            src="/logo-full.png"
+            alt="Leela Realty"
+            className="footer-logo"
+          />
           <p className="footer-desc">
             {siteConfig.business.description}
           </p>
         </div>
-        
+
         <div className="footer-col">
           <h3>Quick Links</h3>
           <div className="footer-links">
-            <a href="#projects">Projects</a>
-            <a href="#about">About Us</a>
-            <a href="#contact">Contact</a>
+            <Link href="/">Home</Link>
+            <Link href="/about">About Us</Link>
+            <Link href="/projects">Projects</Link>
+            <Link href="/contact">Contact</Link>
           </div>
         </div>
-        
+
         <div className="footer-col">
           <h3>Contact Us</h3>
           <div className="footer-links">
@@ -32,9 +36,10 @@ export function Footer() {
           </div>
         </div>
       </div>
-      
+
       <div className="footer-bottom">
         <div className="container">
+          <div className="footer-bottom-divider" aria-hidden="true"></div>
           <p>&copy; {new Date().getFullYear()} Leela Realty. All rights reserved.</p>
         </div>
       </div>

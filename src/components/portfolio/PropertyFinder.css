@@ -1,31 +1,86 @@
-.finder-section {
-    background: var(--dark);
+.finder-section-navy {
+    background: var(--navy-main);
+    color: var(--white);
+}
+
+.finder-section-ivory {
+    background: var(--ivory);
+    color: var(--text-dark);
 }
 
 .property-finder {
-    background: linear-gradient(rgba(14,14,12,0.8), rgba(14,14,12,0.9)), url('https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?auto=format&fit=crop&w=2000&q=80') center/cover;
-    padding: 6rem 2rem;
+    padding: clamp(3rem, 5vw, 4.75rem) clamp(1.5rem, 4vw, 3.5rem);
     text-align: center;
-    border: 1px solid var(--gold);
+    border: 1px solid var(--line-gold);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 }
 
+.finder-section-navy .property-finder {
+    background: var(--navy-surface);
+    box-shadow: 0 24px 56px rgba(8, 17, 41, 0.35);
+}
+
+.finder-section-ivory .property-finder {
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+}
+
 .finder-content {
-    max-width: 600px;
+    max-width: 620px;
     margin: 0 auto;
 }
 
+.finder-eyebrow {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-weight: 600;
+    margin-bottom: 0.85rem;
+}
+
+.finder-section-navy .finder-eyebrow {
+    color: var(--gold);
+}
+
+.finder-section-ivory .finder-eyebrow {
+    color: var(--gold-text-light);
+}
+
 .finder-content h2 {
-    font-size: clamp(2rem, 3vw, 2.5rem);
-    color: var(--cream);
-    margin-bottom: 1.5rem;
+    font-size: clamp(2.1rem, 3.5vw, 2.85rem);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+}
+
+.finder-section-navy .finder-content h2 {
+    color: var(--white);
+}
+
+.finder-section-ivory .finder-content h2 {
+    color: var(--text-dark);
+}
+
+.finder-divider {
+    width: 120px;
+    height: 1px;
+    margin: 0 auto 1.5rem;
+    background: var(--gold-divider);
 }
 
 .finder-content p {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    margin-bottom: 2.25rem;
+}
+
+.finder-section-navy .finder-content p {
     color: var(--grey);
-    line-height: 1.6;
-    margin-bottom: 2rem;
+}
+
+.finder-section-ivory .finder-content p {
+    color: var(--text-muted-light);
 }

@@ -1,0 +1,36 @@
+.about-page-banner {
+    background: var(--navy-main);
+    padding: clamp(3.5rem, 6vw, 5rem) 0;
+    color: var(--white);
+}
+
+.about-page-eyebrow {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+
+.about-page-banner h1 {
+    font-size: clamp(2.4rem, 4.2vw, 3.5rem);
+    color: var(--white);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+}
+
+.about-page-divider {
+    width: 120px;
+    height: 1px;
+    background: var(--gold-divider-left);
+    margin-bottom: 1.25rem;
+}
+
+.about-page-subtitle {
+    color: var(--grey);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    max-width: 640px;
+}

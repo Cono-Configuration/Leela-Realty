@@ -1,0 +1,178 @@
+.get-in-touch-ivory {
+    background: var(--ivory);
+}
+
+.get-in-touch-navy {
+    background: var(--navy-main);
+    color: var(--white);
+}
+
+.get-in-touch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: clamp(2.25rem, 4.5vw, 3.5rem);
+    border: 1px solid var(--line-gold);
+}
+
+.get-in-touch-ivory .get-in-touch-card {
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+}
+
+.get-in-touch-navy .get-in-touch-card {
+    background: var(--navy-surface);
+    box-shadow: 0 20px 48px rgba(8, 17, 41, 0.3);
+}
+
+.get-in-touch-copy {
+    max-width: 620px;
+}
+
+.get-in-touch-eyebrow {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.get-in-touch-ivory .get-in-touch-eyebrow {
+    color: var(--gold-text-light);
+}
+
+.get-in-touch-navy .get-in-touch-eyebrow {
+    color: var(--gold);
+}
+
+.get-in-touch-copy h2 {
+    font-size: clamp(2rem, 3.2vw, 2.65rem);
+    line-height: 1.15;
+    margin-bottom: 0.85rem;
+}
+
+.get-in-touch-ivory .get-in-touch-copy h2 {
+    color: var(--text-dark);
+}
+
+.get-in-touch-navy .get-in-touch-copy h2 {
+    color: var(--white);
+}
+
+.get-in-touch-divider {
+    width: 110px;
+    height: 1px;
+    background: var(--gold-divider-left);
+    margin-bottom: 1.25rem;
+}
+
+.get-in-touch-copy p {
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+}
+
+.get-in-touch-ivory .get-in-touch-copy p {
+    color: var(--text-muted-light);
+}
+
+.get-in-touch-navy .get-in-touch-copy p {
+    color: var(--grey);
+}
+
+.get-in-touch-direct {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+}
+
+.get-in-touch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: 1px solid var(--border-light);
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+    word-break: break-word;
+}
+
+.get-in-touch-ivory .get-in-touch-chip {
+    background: var(--ivory);
+    color: var(--text-dark);
+}
+
+.get-in-touch-navy .get-in-touch-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--navy-border);
+    color: var(--cream);
+}
+
+.get-in-touch-chip:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+}
+
+.get-in-touch-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.85rem;
+    flex-shrink: 0;
+}
+
+.get-in-touch-page-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.25s var(--ease);
+}
+
+.get-in-touch-ivory .get-in-touch-page-link {
+    color: var(--gold-text-light);
+}
+
+.get-in-touch-ivory .get-in-touch-page-link:hover {
+    color: var(--text-dark);
+}
+
+.get-in-touch-navy .get-in-touch-page-link {
+    color: var(--gold);
+}
+
+.get-in-touch-navy .get-in-touch-page-link:hover {
+    color: var(--white);
+}
+
+@media (max-width: 900px) {
+    .get-in-touch-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .get-in-touch-actions {
+        align-items: flex-start;
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .get-in-touch-card {
+        padding: 1.5rem;
+    }
+
+    .get-in-touch-chip {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+        max-width: 100%;
+    }
+}

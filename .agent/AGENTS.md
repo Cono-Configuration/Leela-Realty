@@ -54,3 +54,7 @@ Before saying a task is done:
 2. Confirm exit status and key output.
 3. Update `<project-root>/docs/plans/task.md`.
 4. Report evidence, then claim completion.
+
+## Dev Server Startup
+
+At the start of every new chat in this workspace, check whether port `3000` is already listening (`Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue`); if not, start `npm run dev` immediately as a background daemon (`IsDaemon: true`).

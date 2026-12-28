@@ -27,9 +27,7 @@ export function getDbPool(): Pool {
     timezone: 'Z',
   });
 
-  if (process.env.NODE_ENV !== 'production') {
-    globalThis.__leelaMysqlPool = pool;
-  }
+  globalThis.__leelaMysqlPool = pool;
 
   return pool;
 }

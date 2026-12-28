@@ -1,11 +1,14 @@
 import crypto from 'node:crypto';
+import { isIP } from 'node:net';
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export const SESSION_COOKIE_NAME = 'leela_admin_session';
-const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 5;
+const MAX_GLOBAL_LOGIN_ATTEMPTS = 30;
+const MAX_LOGIN_TRACKED_IPS = 1000;
 
 interface RateLimitRecord {
   count: number;
@@ -14,6 +17,7 @@ interface RateLimitRecord {
 
 declare global {
   var __leelaLoginAttempts: Map<string, RateLimitRecord> | undefined;
+  var __leelaGlobalLoginAttempts: RateLimitRecord | undefined;
 }
 
 function getLoginAttemptsMap(): Map<string, RateLimitRecord> {
@@ -23,26 +27,66 @@ function getLoginAttemptsMap(): Map<string, RateLimitRecord> {
   return globalThis.__leelaLoginAttempts;
 }
 
+function pruneExpiredLoginAttempts(attempts: Map<string, RateLimitRecord>, now: number): void {
+  for (const [key, record] of attempts) {
+    if (now >= record.resetAt) {
+      attempts.delete(key);
+    }
+  }
+  if (globalThis.__leelaGlobalLoginAttempts && now >= globalThis.__leelaGlobalLoginAttempts.resetAt) {
+    globalThis.__leelaGlobalLoginAttempts = undefined;
+  }
+}
+
+function parseValidIp(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const normalized = trimmed.startsWith('::ffff:') ? trimmed.slice(7) : trimmed;
+  return isIP(normalized) !== 0 ? normalized : null;
+}
+
 export function getClientIp(request: Request): string {
+  const realIp = parseValidIp(request.headers.get('x-real-ip'));
+  if (realIp) {
+    return realIp;
+  }
+
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
+    const parts = forwarded.split(',');
+    for (let i = parts.length - 1; i >= 0; i -= 1) {
+      const candidate = parseValidIp(parts[i]);
+      if (candidate) {
+        return candidate;
+      }
+    }
   }
-  return request.headers.get('x-real-ip')?.trim() || '127.0.0.1';
+
+  return '127.0.0.1';
 }
 
 export function checkLoginRateLimit(ip: string): { allowed: boolean; retryAfterSeconds?: number } {
   const attempts = getLoginAttemptsMap();
   const now = Date.now();
-  const record = attempts.get(ip);
+  pruneExpiredLoginAttempts(attempts, now);
 
-  if (!record) {
-    return { allowed: true };
+  const globalRecord = globalThis.__leelaGlobalLoginAttempts;
+  if (globalRecord && globalRecord.count >= MAX_GLOBAL_LOGIN_ATTEMPTS) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((globalRecord.resetAt - now) / 1000)),
+    };
   }
 
-  if (now >= record.resetAt) {
-    attempts.delete(ip);
+  const record = attempts.get(ip);
+  if (!record) {
+    if (attempts.size >= MAX_LOGIN_TRACKED_IPS) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil(LOGIN_WINDOW_MS / 1000)),
+      };
+    }
     return { allowed: true };
   }
 
@@ -59,10 +103,23 @@ export function checkLoginRateLimit(ip: string): { allowed: boolean; retryAfterS
 export function recordFailedLogin(ip: string): { remaining: number } {
   const attempts = getLoginAttemptsMap();
   const now = Date.now();
-  const existing = attempts.get(ip);
+  pruneExpiredLoginAttempts(attempts, now);
 
-  if (!existing || now >= existing.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  const globalExisting = globalThis.__leelaGlobalLoginAttempts;
+  if (!globalExisting) {
+    globalThis.__leelaGlobalLoginAttempts = { count: 1, resetAt: now + LOGIN_WINDOW_MS };
+  } else {
+    globalThis.__leelaGlobalLoginAttempts = {
+      count: globalExisting.count + 1,
+      resetAt: globalExisting.resetAt,
+    };
+  }
+
+  const existing = attempts.get(ip);
+  if (!existing) {
+    if (attempts.size < MAX_LOGIN_TRACKED_IPS) {
+      attempts.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+    }
     return { remaining: MAX_LOGIN_ATTEMPTS - 1 };
   }
 
@@ -164,18 +221,24 @@ export function authenticateAdmin(
   clearLoginFailures(clientIp);
   return {
     ok: true,
-    token: createSessionToken(envUser, sessionSecret),
+    token: createSessionToken(envUser, envHash, sessionSecret),
   };
 }
 
 interface SessionPayload {
   u: string;
+  ph: string;
   exp: number;
 }
 
-function createSessionToken(username: string, secret: string): string {
+function createPasswordFingerprint(passwordHash: string, secret: string): string {
+  return crypto.createHmac('sha256', secret).update(passwordHash).digest('base64url');
+}
+
+function createSessionToken(username: string, passwordHash: string, secret: string): string {
   const payload: SessionPayload = {
     u: username,
+    ph: createPasswordFingerprint(passwordHash, secret),
     exp: Date.now() + SESSION_DURATION_MS,
   };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -190,7 +253,8 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
   if (!token) return null;
   const secret = process.env.SESSION_SECRET?.trim();
   const envUser = process.env.ADMIN_USERNAME?.trim();
-  if (!secret || !envUser) return null;
+  const envHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+  if (!secret || !envUser || !envHash) return null;
 
   const dotIdx = token.indexOf('.');
   if (dotIdx <= 0) return null;
@@ -212,13 +276,21 @@ export function verifySessionToken(token: string | undefined): SessionPayload | 
     const parsed = JSON.parse(
       Buffer.from(payloadB64, 'base64url').toString('utf8')
     ) as SessionPayload;
-    if (!parsed || typeof parsed.u !== 'string' || typeof parsed.exp !== 'number') {
+    if (
+      !parsed ||
+      typeof parsed.u !== 'string' ||
+      typeof parsed.ph !== 'string' ||
+      typeof parsed.exp !== 'number'
+    ) {
       return null;
     }
     if (parsed.exp <= Date.now()) {
       return null;
     }
     if (!constantTimeStringMatch(parsed.u, envUser)) {
+      return null;
+    }
+    if (!constantTimeStringMatch(parsed.ph, createPasswordFingerprint(envHash, secret))) {
       return null;
     }
     return parsed;

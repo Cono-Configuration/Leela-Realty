@@ -128,12 +128,24 @@ export async function getProjectById(id: number): Promise<Project | null> {
   return rowToProject(rows[0]);
 }
 
+const PROJECT_SLUG_MAX_LENGTH = 160;
+const PROJECT_NAME_MAX_LENGTH = 200;
+const PROJECT_AREA_MAX_LENGTH = 255;
+const PROJECT_HOMES_MAX_LENGTH = 255;
+const PROJECT_BUILDER_MAX_LENGTH = 200;
+const PROJECT_RERA_MAX_LENGTH = 64;
+const PROJECT_IMAGE_URL_MAX_LENGTH = 500;
+const PROJECT_TAG_MAX_LENGTH = 80;
+const PROJECT_TEXT_MAX_BYTES = 65535;
+
 function baseSlugify(name: string): string {
   const clean = name
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .slice(0, PROJECT_SLUG_MAX_LENGTH)
+    .replace(/-+$/g, '');
   return clean || 'project';
 }
 
@@ -153,7 +165,11 @@ async function ensureUniqueSlug(name: string, excludeId?: number): Promise<strin
     if (rows.length === 0) {
       return candidate;
     }
-    candidate = `${base}-${suffix}`;
+    const suffixPart = `-${suffix}`;
+    const prefix = base
+      .slice(0, PROJECT_SLUG_MAX_LENGTH - suffixPart.length)
+      .replace(/-+$/g, '') || 'project';
+    candidate = `${prefix}${suffixPart}`;
     suffix += 1;
   }
 }
@@ -172,6 +188,116 @@ export interface ProjectInput {
   coverPhoto?: string | null;
   status: ProjectStatus;
   tag?: string;
+}
+
+export function validateProjectPayload(
+  body: Record<string, unknown>
+): { ok: true; data: ProjectInput } | { ok: false; error: string } {
+  const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const area = typeof body.area === 'string' ? body.area.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  const builder = typeof body.builder === 'string' ? body.builder.trim() : '';
+  const homes = typeof body.homes === 'string' ? body.homes.trim() : '';
+  const rera = typeof body.rera === 'string' ? body.rera.trim() : '';
+  const qrImage = typeof body.qrImage === 'string' ? body.qrImage.trim() : '';
+  const coverPhoto = typeof body.coverPhoto === 'string' ? body.coverPhoto.trim() : '';
+  const tag = typeof body.tag === 'string' ? body.tag.trim() : '';
+
+  if (
+    body.type !== undefined &&
+    body.type !== null &&
+    body.type !== '' &&
+    body.type !== 'Residential' &&
+    body.type !== 'Commercial'
+  ) {
+    return { ok: false, error: 'Project type must be Residential or Commercial.' };
+  }
+  const type: ProjectType = body.type === 'Commercial' ? 'Commercial' : 'Residential';
+
+  if (
+    body.status !== undefined &&
+    body.status !== null &&
+    body.status !== '' &&
+    body.status !== 'Available' &&
+    body.status !== 'Sold Out'
+  ) {
+    return { ok: false, error: 'Project status must be Available or Sold Out.' };
+  }
+  const status: ProjectStatus = body.status === 'Sold Out' ? 'Sold Out' : 'Available';
+
+  const bhk = normalizeBhkOptions(body.bhk);
+  const photos = Array.isArray(body.photos)
+    ? body.photos
+        .filter((p): p is string => typeof p === 'string')
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0)
+    : [];
+
+  if (slug.length > PROJECT_SLUG_MAX_LENGTH) {
+    return { ok: false, error: `Project slug must be ${PROJECT_SLUG_MAX_LENGTH} characters or fewer.` };
+  }
+  if (name.length < 2 || name.length > PROJECT_NAME_MAX_LENGTH) {
+    return { ok: false, error: `Project name must be between 2 and ${PROJECT_NAME_MAX_LENGTH} characters.` };
+  }
+  if (area.length < 2 || area.length > PROJECT_AREA_MAX_LENGTH) {
+    return { ok: false, error: `Area / location must be between 2 and ${PROJECT_AREA_MAX_LENGTH} characters.` };
+  }
+  if (homes.length > PROJECT_HOMES_MAX_LENGTH) {
+    return { ok: false, error: `Homes summary must be ${PROJECT_HOMES_MAX_LENGTH} characters or fewer.` };
+  }
+  if (bhk.length === 0) {
+    return { ok: false, error: 'Select at least one BHK option or Shops.' };
+  }
+  if (Buffer.byteLength(JSON.stringify(bhk), 'utf8') > PROJECT_TEXT_MAX_BYTES) {
+    return { ok: false, error: 'BHK configuration exceeds maximum length.' };
+  }
+  if (builder.length > PROJECT_BUILDER_MAX_LENGTH) {
+    return { ok: false, error: `Builder name must be ${PROJECT_BUILDER_MAX_LENGTH} characters or fewer.` };
+  }
+  if (description.length < 5) {
+    return { ok: false, error: 'Description must be at least 5 characters.' };
+  }
+  if (Buffer.byteLength(description, 'utf8') > PROJECT_TEXT_MAX_BYTES) {
+    return { ok: false, error: 'Description exceeds the maximum allowed length.' };
+  }
+  if (rera.length > PROJECT_RERA_MAX_LENGTH) {
+    return { ok: false, error: `RERA number must be ${PROJECT_RERA_MAX_LENGTH} characters or fewer.` };
+  }
+  if (qrImage.length > PROJECT_IMAGE_URL_MAX_LENGTH) {
+    return { ok: false, error: `QR image URL must be ${PROJECT_IMAGE_URL_MAX_LENGTH} characters or fewer.` };
+  }
+  if (coverPhoto.length > PROJECT_IMAGE_URL_MAX_LENGTH) {
+    return { ok: false, error: `Cover photo URL must be ${PROJECT_IMAGE_URL_MAX_LENGTH} characters or fewer.` };
+  }
+  if (photos.some((p) => p.length > PROJECT_IMAGE_URL_MAX_LENGTH)) {
+    return { ok: false, error: `Each photo URL must be ${PROJECT_IMAGE_URL_MAX_LENGTH} characters or fewer.` };
+  }
+  if (Buffer.byteLength(JSON.stringify(photos), 'utf8') > PROJECT_TEXT_MAX_BYTES) {
+    return { ok: false, error: 'Photos list exceeds the maximum allowed length.' };
+  }
+  if (tag.length > PROJECT_TAG_MAX_LENGTH) {
+    return { ok: false, error: `Tag must be ${PROJECT_TAG_MAX_LENGTH} characters or fewer.` };
+  }
+
+  return {
+    ok: true,
+    data: {
+      name,
+      type,
+      area,
+      homes,
+      bhk,
+      builder,
+      description,
+      rera: rera || null,
+      qrImage: qrImage || null,
+      photos,
+      coverPhoto: coverPhoto || null,
+      status,
+      tag,
+    },
+  };
 }
 
 export async function createProject(input: ProjectInput): Promise<Project> {

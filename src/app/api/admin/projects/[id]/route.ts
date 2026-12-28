@@ -4,11 +4,11 @@ import { requireAdminSession } from '@/lib/auth';
 import {
   deleteProject,
   getProjectById,
-  normalizeBhkOptions,
   updateProject,
   updateProjectStatus,
+  validateProjectPayload,
 } from '@/lib/projects';
-import type { ProjectStatus, ProjectType } from '@/types/project';
+import type { ProjectStatus } from '@/types/project';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +42,10 @@ export async function PATCH(
     // Allow quick status-only toggles from the admin list
     const keys = Object.keys(body);
     if (keys.length === 1 && keys[0] === 'status') {
-      const nextStatus: ProjectStatus = body.status === 'Sold Out' ? 'Sold Out' : 'Available';
+      if (body.status !== 'Available' && body.status !== 'Sold Out') {
+        return NextResponse.json({ error: 'Project status must be Available or Sold Out.' }, { status: 400 });
+      }
+      const nextStatus: ProjectStatus = body.status;
       const updated = await updateProjectStatus(id, nextStatus);
       if (!updated) {
         return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
@@ -52,56 +55,12 @@ export async function PATCH(
       return NextResponse.json({ project: updated });
     }
 
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
-    const area = typeof body.area === 'string' ? body.area.trim() : '';
-    const description = typeof body.description === 'string' ? body.description.trim() : '';
-    const builder = typeof body.builder === 'string' ? body.builder.trim() : '';
-    const homes = typeof body.homes === 'string' ? body.homes.trim() : '';
-    const rera = typeof body.rera === 'string' ? body.rera.trim() : '';
-    const qrImage = typeof body.qrImage === 'string' ? body.qrImage.trim() : '';
-    const coverPhoto = typeof body.coverPhoto === 'string' ? body.coverPhoto.trim() : '';
-    const tag = typeof body.tag === 'string' ? body.tag.trim() : '';
-    const type: ProjectType = body.type === 'Commercial' ? 'Commercial' : 'Residential';
-    const status: ProjectStatus = body.status === 'Sold Out' ? 'Sold Out' : 'Available';
-    const bhk = normalizeBhkOptions(body.bhk);
-    const photos = Array.isArray(body.photos)
-      ? body.photos.filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
-      : [];
-
-    if (name.length < 2 || name.length > 200) {
-      return NextResponse.json(
-        { error: 'Project name must be between 2 and 200 characters.' },
-        { status: 400 }
-      );
-    }
-    if (area.length < 2 || area.length > 255) {
-      return NextResponse.json({ error: 'Area / location is required.' }, { status: 400 });
-    }
-    if (bhk.length === 0) {
-      return NextResponse.json(
-        { error: 'Select at least one BHK option or Shops.' },
-        { status: 400 }
-      );
-    }
-    if (description.length < 5) {
-      return NextResponse.json({ error: 'Description is required.' }, { status: 400 });
+    const parsed = validateProjectPayload(body);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
-    const updated = await updateProject(id, {
-      name,
-      type,
-      area,
-      homes,
-      bhk,
-      builder,
-      description,
-      rera: rera || null,
-      qrImage: qrImage || null,
-      photos,
-      coverPhoto: coverPhoto || null,
-      status,
-      tag,
-    });
+    const updated = await updateProject(id, parsed.data);
 
     if (!updated) {
       return NextResponse.json({ error: 'Project not found.' }, { status: 404 });

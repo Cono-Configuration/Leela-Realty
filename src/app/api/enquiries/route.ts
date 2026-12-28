@@ -26,7 +26,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Unable to submit enquiry.' }, { status: 400 });
   }
 
-  if (typeof body.startedAt === 'number' && Date.now() - body.startedAt < 600) {
+  if (
+    typeof body.startedAt !== 'number' ||
+    !Number.isFinite(body.startedAt) ||
+    body.startedAt <= 0 ||
+    Date.now() - body.startedAt < 600
+  ) {
     return NextResponse.json({ error: 'Please take a moment before submitting.' }, { status: 400 });
   }
 
@@ -70,7 +75,6 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: true,
-        enquiry,
         emailSent: emailResult.sent,
       },
       { status: 201 }
